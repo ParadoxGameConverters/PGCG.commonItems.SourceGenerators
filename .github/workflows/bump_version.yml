@@ -1,4 +1,8 @@
 name: Bump package version
+
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -8,6 +12,8 @@ jobs:
   bump_package_version:
     name: "Bump package version"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - uses: actions/checkout@v7
       with:
@@ -17,7 +23,7 @@ jobs:
 
     - name: "Get new version"
       id: get_new_version
-      uses: anothrNick/github-tag-action@1.75.0
+      uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8 # 1.75.0
       env:
         GITHUB_TOKEN: ${{ secrets.API_TOKEN_GITHUB }}
         DEFAULT_BUMP: none
@@ -27,7 +33,7 @@ jobs:
         DEFAULT_BRANCH: 'main'
 
     - name: "Update version in project"
-      uses: jacobtomlinson/gha-find-replace@v3
+      uses: jacobtomlinson/gha-find-replace@2ff30f644d2e0078fc028beb9193f5ff0dcad39e # v3
       if: ${{ steps.get_new_version.outputs.new_tag }}
       with:
         include: PGCG.commonItems.SourceGenerators/PGCG.commonItems.SourceGenerators.csproj
@@ -36,7 +42,7 @@ jobs:
         regex: false
 
     - name: "Push changes"
-      uses: EndBug/add-and-commit@v11
+      uses: EndBug/add-and-commit@cc9c08ba6c8df3b93a8f2db63e89b98368ae2ae8 # v11
       if: ${{ steps.get_new_version.outputs.new_tag }}
       with:
         default_author: github_actions

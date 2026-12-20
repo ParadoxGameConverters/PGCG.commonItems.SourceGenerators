@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -163,11 +164,32 @@ namespace commonItems.SourceGenerators {
 			return propertySymbol.Name;
 		}
 
-		private struct SerializablePropertyModel {
+		private struct SerializablePropertyModel : IEquatable<SerializablePropertyModel> {
 			public string Name;
 			public string SerializedName;
 			public bool CanBeNull;
 			public bool SerializeOnlyValue;
+
+			public bool Equals(SerializablePropertyModel other) {
+				return Name == other.Name &&
+					   SerializedName == other.SerializedName &&
+					   CanBeNull == other.CanBeNull &&
+					   SerializeOnlyValue == other.SerializeOnlyValue;
+			}
+
+			public override bool Equals(object obj) {
+				return obj is SerializablePropertyModel other && Equals(other);
+			}
+
+			public override int GetHashCode() {
+				unchecked {
+					int hashCode = Name?.GetHashCode() ?? 0;
+					hashCode = (hashCode * 397) ^ (SerializedName?.GetHashCode() ?? 0);
+					hashCode = (hashCode * 397) ^ CanBeNull.GetHashCode();
+					hashCode = (hashCode * 397) ^ SerializeOnlyValue.GetHashCode();
+					return hashCode;
+				}
+			}
 		}
 
 		/// <summary>
