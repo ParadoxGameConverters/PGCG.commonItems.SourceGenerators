@@ -50,7 +50,19 @@ jobs:
           https://api.nuget.org/v3-flatcontainer/pgcg.commonitems.sourcegenerators/index.json)"
         if jq --exit-status --arg version "$PACKAGE_VERSION" \
           '.versions | index($version) != null' <<< "$versions" >/dev/null; then
-          echo "PGCG.commonItems.SourceGenerators $PACKAGE_VERSION is already published; skipping."
+          published=true
+        else
+          published=false
+        fi
+        if git ls-remote --exit-code --tags origin "refs/tags/$PACKAGE_VERSION" >/dev/null; then
+          tag_exists=true
+        else
+          tag_exists=false
+        fi
+        # NuGet's flatcontainer index can lag behind recent publishes, so also
+        # treat an existing release tag as proof that the version was published.
+        if [[ "$published" == true || "$tag_exists" == true ]]; then
+          echo "PGCG.commonItems.SourceGenerators $PACKAGE_VERSION is already published (nuget=$published, tag=$tag_exists); skipping."
           echo "is_new_version=false" >> "$GITHUB_OUTPUT"
         else
           echo "is_new_version=true" >> "$GITHUB_OUTPUT"
