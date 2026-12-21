@@ -8,6 +8,12 @@ updates:
     # Check the nuget registry for updates every day (weekdays) schedule:
     schedule:
       interval: "daily"
+    ignore:
+      # Analyzer assemblies must reference a Roslyn compiler version no newer than
+      # the one shipped with the SDKs used by consumers (currently 5.12.0 in .NET 11.0.1xx).
+      # Update these versions deliberately together with the consumer toolchain.
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+      - dependency-name: "Microsoft.CodeAnalysis.Analyzers"
 
   - package-ecosystem: "dotnet-sdk"
     directory: "/"
